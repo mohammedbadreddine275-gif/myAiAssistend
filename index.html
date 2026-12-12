@@ -3,350 +3,320 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>Mein KI-Assistent</title>
+  <title>KI Assistent</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-tap-highlight-color: transparent;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
     body {
-      background-color: #000000;
-      color: #ffffff;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #000;
+      color: #fff;
+      font-family: system-ui, -apple-system, sans-serif;
       height: 100vh;
-      width: 100vw;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      justify-content: center;
-      align-items: center;
-    }
-
-    /* --- INAKTIV-MODUS (BLACKSCREEN + UHRZEIT) --- */
-    #standby-screen {
-      display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      width: 100%;
-      height: 100%;
-      cursor: pointer;
     }
-
-    #clock {
-      font-size: 20vw;
-      font-weight: 300;
-      letter-spacing: 2px;
-      color: #e0e0e0;
-    }
-
-    #standby-hint {
-      margin-top: 20px;
-      font-size: 14px;
-      color: #555555;
-    }
-
-    /* --- AKTIV-MODUS (AUGEN + ANTWORT) --- */
-    #active-screen {
-      display: none;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      height: 100%;
-      padding: 24px;
-      text-align: center;
-    }
-
-    .eye-container {
-      display: flex;
-      gap: 45px;
-      margin-bottom: 40px;
-      transition: transform 0.3s ease;
-    }
-
-    .eye {
-      width: 85px;
-      height: 110px;
-      background-color: #ffffff;
-      border-radius: 50px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 0 25px rgba(255, 255, 255, 0.3);
-      transition: all 0.2s ease;
-    }
-
-    .pupil {
-      width: 34px;
-      height: 34px;
-      background-color: #000000;
-      border-radius: 50%;
-      transition: transform 0.15s ease;
-    }
-
-    /* Animationen für die Augen */
-    .eye-container.listening .eye {
-      box-shadow: 0 0 35px #00aaff;
-      transform: scale(1.06);
-    }
-
-    .eye-container.thinking .eye {
-      animation: pulse 0.8s infinite alternate;
-      box-shadow: 0 0 35px #aa55ff;
-    }
-
-    .eye-container.speaking .eye {
-      animation: talk 0.35s infinite alternate;
-      box-shadow: 0 0 35px #00ff88;
-    }
-
-    @keyframes pulse {
-      from { transform: scale(0.95); }
-      to { transform: scale(1.08); }
-    }
-
-    @keyframes talk {
-      from { height: 110px; }
-      to { height: 85px; }
-    }
-
-    #status-text {
-      font-size: 16px;
-      color: #888888;
-      margin-bottom: 16px;
-      min-height: 22px;
-    }
-
-    #answer-text {
-      font-size: 20px;
-      line-height: 1.5;
-      color: #ffffff;
-      max-width: 600px;
-      max-height: 35vh;
-      overflow-y: auto;
-    }
-
-    /* --- EINSTELLUNGEN (API KEY) --- */
-    #settings-btn {
+    #settingsBtn {
       position: fixed;
-      top: 18px;
-      right: 18px;
-      background: transparent;
-      border: none;
-      color: #333333;
-      font-size: 24px;
+      top: 20px;
+      right: 20px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #fff;
+      font-size: 22px;
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
       cursor: pointer;
       z-index: 100;
     }
-
-    #settings-modal {
+    #standby {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+    }
+    #clock {
+      font-size: 22vw;
+      font-weight: 200;
+      letter-spacing: 2px;
+    }
+    #hint {
+      margin-top: 20px;
+      color: #666;
+      font-size: 1rem;
+      text-align: center;
+      padding: 0 20px;
+    }
+    #active {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      padding: 20px;
+      text-align: center;
+    }
+    .eyes {
+      display: flex;
+      gap: 45px;
+      margin-bottom: 40px;
+    }
+    .eye {
+      width: 90px;
+      height: 90px;
+      background: #fff;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.2s;
+    }
+    .pupil {
+      width: 38px;
+      height: 38px;
+      background: #000;
+      border-radius: 50%;
+      transition: transform 0.15s;
+    }
+    .listening .eye {
+      box-shadow: 0 0 30px #00e5ff;
+      transform: scale(1.08);
+    }
+    .thinking .pupil {
+      animation: look 1s infinite alternate;
+    }
+    @keyframes look {
+      0% { transform: translateX(-14px); }
+      100% { transform: translateX(14px); }
+    }
+    #status {
+      color: #00e5ff;
+      font-size: 1.1rem;
+      margin-bottom: 15px;
+    }
+    #output {
+      font-size: 1.3rem;
+      max-width: 600px;
+      line-height: 1.5;
+      color: #eee;
+    }
+    #modal {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.92);
+      background: rgba(0,0,0,0.92);
       z-index: 200;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 20px;
     }
-
-    #settings-modal input {
+    #modal input {
       width: 100%;
       max-width: 360px;
-      padding: 12px;
+      padding: 14px;
       margin: 15px 0;
-      border-radius: 8px;
+      border-radius: 10px;
       border: 1px solid #444;
-      background: #111;
+      background: #1a1a1a;
       color: #fff;
-      font-size: 16px;
+      font-size: 1rem;
+      user-select: text;
     }
-
-    #settings-modal button {
-      padding: 12px 24px;
-      background: #ffffff;
-      color: #000000;
+    #modal button {
+      padding: 12px 28px;
+      border-radius: 10px;
       border: none;
-      border-radius: 8px;
+      background: #00e5ff;
+      color: #000;
       font-weight: bold;
-      font-size: 16px;
+      font-size: 1rem;
       cursor: pointer;
     }
   </style>
 </head>
 <body>
 
-  <!-- Zahnrad für API-Schlüssel -->
-  <button id="settings-btn" title="Einstellungen">⚙️</button>
+  <button id="settingsBtn" type="button">⚙️</button>
 
-  <!-- Modal für API-Schlüssel -->
-  <div id="settings-modal">
-    <h3>Google Gemini API-Schlüssel</h3>
-    <p style="color:#aaa; font-size:14px; margin-top:8px; text-align:center;">
-      Hol dir einen kostenlosen Key unter https://google.com
-    </p>
-    <input type="password" id="api-key-input" placeholder="AIzaSy...">
-    <button id="save-key-btn">Speichern & Starten</button>
-  </div>
-
-  <!-- INAKTIV: Schwarzer Bildschirm mit Uhrzeit -->
-  <div id="standby-screen">
+  <div id="standby">
     <div id="clock">00:00</div>
-    <div id="standby-hint">Tippen zum Aktivieren („Hey Gemini“)</div>
+    <div id="hint">Tippen oder „Hey Gemini“ sagen</div>
   </div>
 
-  <!-- AKTIV: Augen & Antwort -->
-  <div id="active-screen">
-    <div class="eye-container" id="eyes">
+  <div id="active">
+    <div class="eyes" id="eyes">
       <div class="eye"><div class="pupil"></div></div>
       <div class="eye"><div class="pupil"></div></div>
     </div>
-    <div id="status-text">Ich höre zu...</div>
-    <div id="answer-text"></div>
+    <div id="status">Ich höre zu...</div>
+    <div id="output"></div>
+  </div>
+
+  <div id="modal">
+    <h2>Gemini API-Key</h2>
+    <input type="password" id="apiKeyInput" placeholder="AIzaSy...">
+    <button id="saveKeyBtn" type="button">Speichern</button>
   </div>
 
   <script>
-    const standbyScreen = document.getElementById('standby-screen');
-    const activeScreen = document.getElementById('active-screen');
+    const standby = document.getElementById('standby');
+    const active = document.getElementById('active');
     const clockEl = document.getElementById('clock');
-    const standbyHint = document.getElementById('standby-hint');
     const eyes = document.getElementById('eyes');
-    const statusText = document.getElementById('status-text');
-    const answerText = document.getElementById('answer-text');
-    const settingsBtn = document.getElementById('settings-btn');
-    const settingsModal = document.getElementById('settings-modal');
-    const apiKeyInput = document.getElementById('api-key-input');
-    const saveKeyBtn = document.getElementById('save-key-btn');
+    const statusEl = document.getElementById('status');
+    const outputEl = document.getElementById('output');
+    const modal = document.getElementById('modal');
+    const apiKeyInput = document.getElementById('apiKeyInput');
+    const settingsBtn = document.getElementById('settingsBtn');
+    const saveKeyBtn = document.getElementById('saveKeyBtn');
 
-    let apiKey = localStorage.getItem('gemini_api_key') || '';
     let isActive = false;
-    let isProcessing = false;
-    let standbyTimer = null;
+    let sleepTimer = null;
     let recognition = null;
+    let apiKey = localStorage.getItem('gemini_key') || '';
 
-    // 1. UHRZEIT AKTUALISIEREN
     function updateClock() {
       const now = new Date();
-      const hours = String(now.getHours()).padStart(2, '0');
-      const minutes = String(now.getMinutes()).padStart(2, '0');
-      clockEl.textContent = `${hours}:${minutes}`;
+      const h = String(now.getHours()).padStart(2, '0');
+      const m = String(now.getMinutes()).padStart(2, '0');
+      clockEl.textContent = h + ':' + m;
     }
-    setInterval(updateClock, 1000);
     updateClock();
+    setInterval(updateClock, 1000);
 
-    // 2. EINSTELLUNGEN (API KEY)
     settingsBtn.addEventListener('click', (e) => {
       e.stopPropagation();
       apiKeyInput.value = apiKey;
-      settingsModal.style.display = 'flex';
+      modal.style.display = 'flex';
     });
 
     saveKeyBtn.addEventListener('click', () => {
       apiKey = apiKeyInput.value.trim();
-      localStorage.setItem('gemini_api_key', apiKey);
-      settingsModal.style.display = 'none';
-      activateAssistant();
+      localStorage.setItem('gemini_key', apiKey);
+      modal.style.display = 'none';
     });
 
-    // 3. MODUS WECHSELN (AKTIV / INAKTIV)
-    function activateAssistant() {
-      isActive = true;
-      standbyScreen.style.display = 'none';
-      activeScreen.style.display = 'flex';
-      eyes.className = 'eye-container listening';
-      statusText.textContent = 'Ich höre zu...';
-      resetStandbyTimer();
-    }
-
-    function goToStandby() {
-      if (isProcessing || window.speechSynthesis.speaking) {
-        resetStandbyTimer();
-        return;
-      }
+    function goStandby() {
       isActive = false;
-      activeScreen.style.display = 'none';
-      standbyScreen.style.display = 'flex';
-      standbyHint.textContent = 'Hört zu: Sag „Hey Gemini“ oder tippe';
+      active.style.display = 'none';
+      standby.style.display = 'flex';
+      eyes.className = 'eyes';
     }
 
-    function resetStandbyTimer() {
-      clearTimeout(standbyTimer);
-      standbyTimer = setTimeout(goToStandby, 12000); // Nach 12 Sek. Inaktivität -> Blackscreen
+    function resetSleepTimer(ms = 12000) {
+      clearTimeout(sleepTimer);
+      sleepTimer = setTimeout(goStandby, ms);
     }
 
-    // 4. SPRACHERKENNUNG ("Hey Gemini" + Fragen)
-    function initSpeechRecognition() {
-      const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (!SpeechRecognition) {
-        standbyHint.textContent = 'Browser unterstützt keine Spracherkennung';
-        return;
+    function wakeUp() {
+      isActive = true;
+      standby.style.display = 'none';
+      active.style.display = 'flex';
+      eyes.className = 'eyes listening';
+      statusEl.textContent = 'Ich höre zu...';
+      outputEl.textContent = '';
+      resetSleepTimer(12000);
+      startListening();
+    }
+
+    standby.addEventListener('click', wakeUp);
+
+    function speak(text) {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'de-DE';
+      utter.onend = () => resetSleepTimer(6000);
+      window.speechSynthesis.speak(utter);
+    }
+
+    function localFallback(q) {
+      const math = q.replace(/plus/g, '+').replace(/minus/g, '-').replace(/mal/g, '*').replace(/geteilt durch/g, '/').match(/(\d+)\s*([\+\-\*\/])\s*(\d+)/);
+      if (math) {
+        const a = Number(math[1]), b = Number(math[3]), op = math[2];
+        const res = op === '+' ? a + b : op === '-' ? a - b : op === '*' ? a * b : b !== 0 ? (a / b) : 'unendlich';
+        return 'Das Ergebnis ist ' + res + '.';
+      }
+      if (q.includes('uhr') || q.includes('spät')) {
+        return 'Es ist ' + clockEl.textContent + ' Uhr.';
+      }
+      return 'Bitte hinterlege oben rechts deinen Gemini API-Key für alle Fragen.';
+    }
+
+    async function askAI(prompt) {
+      eyes.className = 'eyes thinking';
+      statusEl.textContent = 'Denke nach...';
+      outputEl.textContent = '„' + prompt + '“';
+      clearTimeout(sleepTimer);
+
+      let answer = '';
+      if (!apiKey) {
+        answer = localFallback(prompt.toLowerCase());
+      } else {
+        try {
+          const res = await fetch('https://googleapis.com' + encodeURIComponent(apiKey), {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: 'Antworte kurz auf Deutsch in maximal 2 Sätzen: ' + prompt }] }]
+            })
+          });
+          const data = await res.json();
+          answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || localFallback(prompt.toLowerCase());
+        } catch (err) {
+          answer = localFallback(prompt.toLowerCase());
+        }
       }
 
-      recognition = new SpeechRecognition();
+      eyes.className = 'eyes';
+      statusEl.textContent = 'Antwort';
+      outputEl.textContent = answer;
+      speak(answer);
+      resetSleepTimer(10000);
+    }
+
+    function startListening() {
+      const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SpeechRec) {
+        statusEl.textContent = 'Spracherkennung nicht unterstützt';
+        return;
+      }
+      if (recognition) {
+        try { recognition.start(); } catch (e) {}
+        return;
+      }
+      recognition = new SpeechRec();
       recognition.lang = 'de-DE';
       recognition.continuous = true;
       recognition.interimResults = false;
 
-      recognition.onresult = async (event) => {
-        const lastIndex = event.results.length - 1;
-        const transcript = event.results[lastIndex][0].transcript.trim();
-        const lowerText = transcript.toLowerCase();
+      recognition.onresult = (event) => {
+        const text = event.results[event.results.length - 1][0].transcript.trim();
+        const lower = text.toLowerCase();
 
-        // Aktivierungswort prüfen ("Hey Gemini" oder "Gemini")
-        if (lowerText.includes('gemini')) {
-          activateAssistant();
-          // Entferne "Hey Gemini" aus der Frage, falls direkt dahinter eine Frage kam
-          const cleanQuestion = transcript.replace(/hey\s*gemini|gemini/gi, '').trim();
-          if (cleanQuestion.length > 2) {
-            await askGemini(cleanQuestion);
-          } else {
-            statusText.textContent = 'Ja? Was kann ich für dich tun?';
-            speak('Ja?');
+        if (!isActive) {
+          if (lower.includes('gemini') || lower.includes('germany')) {
+            const cleaned = lower.replace(/hey gemini|ok gemini|gemini|hey germany|germany/g, '').trim();
+            wakeUp();
+            if (cleaned.length > 1) askAI(cleaned);
           }
-          return;
-        }
-
-        // Wenn bereits aktiv, jede Frage direkt beantworten
-        if (isActive && !isProcessing) {
-          resetStandbyTimer();
-          await askGemini(transcript);
+        } else {
+          askAI(text);
         }
       };
 
       recognition.onend = () => {
-        // Automatisch wieder neu starten, damit "Hey Gemini" dauerhaft funktioniert
         try { recognition.start(); } catch (e) {}
       };
 
-      try {
-        recognition.start();
-        standbyHint.textContent = 'Hört zu: Sag „Hey Gemini“ oder tippe';
-      } catch (e) {}
+      try { recognition.start(); } catch (e) {}
     }
-
-    // 5. ANFRAGE AN GOOGLE GEMINI (MIT GOOGLE-SUCHE)
-    async function askGemini(question) {
-      if (!apiKey) {
-        statusText.textContent = 'Bitte oben rechts API-Key eingeben!';
-        answerText.textContent = 'Tippe oben rechts auf das Zahnrad, um deinen kostenlosen Google AI Studio Key einzutragen.';
-        return;
-      }
-
-      isProcessing = true;
-      eyes.className = 'eye-container thinking';
-      statusText.textContent = `Du: „${question}“`;
-      answerText.textContent = 'Denke nach...';
-
-      try {
-        const response = await fetch(
-          `https://googleapis.com{apiKey}`,
-          {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+  </script>
+</body>
+</html>
