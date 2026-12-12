@@ -161,7 +161,7 @@
 
   <div id="modal">
     <h2>Gemini API-Key</h2>
-    <input type="password" id="apiKeyInput" placeholder="AIzaSy... oder AQ...">
+    <input type="password" id="apiKeyInput" placeholder="AQ... oder AIzaSy...">
     <button id="saveKeyBtn" type="button">Speichern</button>
   </div>
 
@@ -261,19 +261,25 @@
       } else {
         try {
           const host = ['generativelanguage', 'googleapis', 'com'].join('.');
-          const path = '/v1beta/models/gemini-2.5-flash:generateContent?key=';
-          const fullUrl = 'https://' + host + path + encodeURIComponent(apiKey);
+          const fullUrl = 'https://' + host + '/v1beta/models/gemini-2.5-flash:generateContent';
           const res = await fetch(fullUrl, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
             body: JSON.stringify({
               contents: [{ parts: [{ text: 'Antworte kurz auf Deutsch in maximal 2 Sätzen: ' + prompt }] }]
             })
           });
           const data = await res.json();
-          answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || localFallback(prompt.toLowerCase());
+          if (data.error) {
+            answer = 'Google-Fehler: ' + data.error.message;
+          } else {
+            answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Keine Antwort erhalten.';
+          }
         } catch (err) {
-          answer = localFallback(prompt.toLowerCase());
+          answer = 'Verbindungsfehler: ' + err.message;
         }
       }
 
